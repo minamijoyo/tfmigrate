@@ -17,6 +17,7 @@ func TestLoadMigrationFileNames(t *testing.T) {
 	cases := []struct {
 		desc  string
 		files []string
+		dirs  []string
 		want  []string
 		ok    bool
 	}{
@@ -60,6 +61,13 @@ func TestLoadMigrationFileNames(t *testing.T) {
 			ok: true,
 		},
 		{
+			desc:  "ignore directories with migration extensions",
+			files: []string{"20201012010101_foo.hcl"},
+			dirs:  []string{"archive.hcl", "generated.json"},
+			want:  []string{"20201012010101_foo.hcl"},
+			ok:    true,
+		},
+		{
 			desc: "unsorted",
 			files: []string{
 				"20201012020202_foo.hcl",
@@ -91,6 +99,12 @@ func TestLoadMigrationFileNames(t *testing.T) {
 				err = os.WriteFile(filepath.Join(migrationDir, filename), []byte{}, 0600)
 				if err != nil {
 					t.Fatalf("failed to write dummy migration file: %s", err)
+				}
+			}
+
+			for _, dirname := range tc.dirs {
+				if err := os.Mkdir(filepath.Join(migrationDir, dirname), 0700); err != nil {
+					t.Fatalf("failed to create subdirectory: %s", err)
 				}
 			}
 
