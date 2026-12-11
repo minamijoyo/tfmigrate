@@ -63,6 +63,10 @@ func loadMigrationFileNames(dir string) ([]string, error) {
 	}
 
 	for _, f := range files {
+		if f.IsDir() {
+			continue
+		}
+
 		// skip a file without .hcl or .json extension.
 		ext := filepath.Ext(f.Name())
 		if ext != ".hcl" && ext != ".json" {
